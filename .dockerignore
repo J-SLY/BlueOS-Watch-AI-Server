@@ -1,0 +1,10 @@
+node_modules
+data
+.git
+.github
+.env
+config.json
+*.log
+tsconfig.tsbuildinfo
+GATEWAY_CODE_FIXES_PLAN.md
+README.md

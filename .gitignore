@@ -1,0 +1,7 @@
+node_modules/
+*.log
+tsconfig.tsbuildinfo
+.env
+data/*
+!data/.gitkeep
+config.json

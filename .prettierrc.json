@@ -1,0 +1,19 @@
+{
+    "plugins": [
+        "@trivago/prettier-plugin-sort-imports",
+        "prettier-plugin-padding-lines"
+    ],
+    "importOrder": [
+        "<THIRD_PARTY_MODULES>",
+        "^#src/[^/]+(/.*)?$",
+        "^\\.(?!.*\\.css$).*$",
+        "^.+\\.css$"
+    ],
+    "importOrderSeparation": true,
+    "importOrderSortSpecifiers": true,
+    "importOrderCaseInsensitive": true,
+    "singleQuote": true,
+    "printWidth": 80,
+    "tabWidth": 4,
+    "semi": false
+}

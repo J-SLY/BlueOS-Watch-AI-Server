@@ -1,0 +1,86 @@
+name: docker
+
+on:
+    push:
+        branches: [main]
+        tags: ['v*']
+    pull_request:
+    workflow_dispatch:
+
+concurrency:
+    group: docker-${{ github.ref }}
+    cancel-in-progress: true
+
+permissions:
+    contents: read
+    packages: write
+
+jobs:
+    verify:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 24
+                  cache: npm
+            - run: npm ci
+            - run: cp config.example.json config.json
+            - run: npm run typecheck
+            - run: npx drizzle-kit push --force
+            - name: Smoke test
+              run: |
+                  node src/server.ts > server.log 2>&1 &
+                  SERVER_PID=$!
+                  trap 'kill $SERVER_PID' EXIT
+                  attempts=0
+                  while [ "$attempts" -lt 50 ]; do
+                    attempts=$((attempts + 1))
+                    if curl -fsS http://127.0.0.1:3000/health > health.json; then
+                      cat health.json
+                      exit 0
+                    fi
+                    sleep 0.2
+                  done
+                  echo "health check failed after $attempts attempts"
+                  cat server.log
+                  exit 1
+
+    build:
+        needs: verify
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+
+            - id: image
+              run: echo "name=ghcr.io/$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_OUTPUT"
+
+            - uses: docker/setup-buildx-action@v3
+
+            - uses: docker/login-action@v3
+              if: github.event_name != 'pull_request'
+              with:
+                  registry: ghcr.io
+                  username: ${{ github.actor }}
+                  password: ${{ secrets.GITHUB_TOKEN }}
+
+            - id: meta
+              uses: docker/metadata-action@v5
+              with:
+                  images: ${{ steps.image.outputs.name }}
+                  tags: |
+                      type=ref,event=branch
+                      type=ref,event=pr
+                      type=semver,pattern={{version}}
+                      type=semver,pattern={{major}}.{{minor}}
+                      type=sha,format=short
+                      type=raw,value=latest,enable={{is_default_branch}}
+
+            - uses: docker/build-push-action@v6
+              with:
+                  context: .
+                  push: ${{ github.event_name != 'pull_request' }}
+                  tags: ${{ steps.meta.outputs.tags }}
+                  labels: ${{ steps.meta.outputs.labels }}
+                  cache-from: type=gha
+                  cache-to: type=gha,mode=max
