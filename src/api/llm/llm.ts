@@ -2,7 +2,7 @@ import { and, desc, eq } from 'drizzle-orm'
 import { Router } from 'express'
 import { z } from 'zod'
 
-import { getTier, modelCatalog, tierModelIds } from '../../config.ts'
+import { getTier, modelCatalog } from '../../config.ts'
 import { db } from '../../db/index.ts'
 import { Messages, Sessions, Users } from '../../db/schema.ts'
 import { Err, Ok } from '../../utils/index.ts'
@@ -56,8 +56,10 @@ llmRouter.post('/chat', async (req, res) => {
         return
     }
 
-    const limits = getTier(user.level).limits
-    if (!tierModelIds(user.level).includes(session.model)) {
+    const tierModel = getTier(user.level).models.find(
+        (entry) => entry.id === session.model,
+    )
+    if (!tierModel) {
         log.warn('llm.model_forbidden', {
             userId: user.id,
             sessionId: session.id,
@@ -69,6 +71,7 @@ llmRouter.post('/chat', async (req, res) => {
         )
         return
     }
+    const limits = tierModel.limits
 
     if (message.length > limits.maxInputChars) {
         log.warn('llm.input_too_long', {
@@ -86,7 +89,7 @@ llmRouter.post('/chat', async (req, res) => {
         return
     }
 
-    const dailyUsage = usageOf(user.id)
+    const dailyUsage = usageOf(user.id, session.model)
     if (dailyUsage.requests >= limits.requestsPerDay) {
         log.warn('llm.daily_requests_limited', {
             userId: user.id,
@@ -119,7 +122,7 @@ llmRouter.post('/chat', async (req, res) => {
         return
     }
 
-    if (hitRateLimit(user.id, limits.requestsPerMinute)) {
+    if (hitRateLimit(user.id, session.model, limits.requestsPerMinute)) {
         log.warn('llm.rate_limited', {
             userId: user.id,
             level: user.level,
@@ -271,7 +274,7 @@ llmRouter.post('/chat', async (req, res) => {
             .where(eq(Sessions.id, session.id))
             .run()
     })
-    recordUsage(user.id, totalTokens)
+    recordUsage(user.id, session.model, totalTokens)
 
     log.info('llm.response', {
         userId: user.id,

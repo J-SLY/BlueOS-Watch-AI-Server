@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm'
 import { Router, type Response } from 'express'
 
-import { getTier, tierModels } from '../../config.ts'
+import { tierModels } from '../../config.ts'
 import { db } from '../../db/index.ts'
 import { Users } from '../../db/schema.ts'
 import { Err, Ok } from '../../utils/index.ts'
@@ -16,12 +16,10 @@ userTierRouter.get('/', (req, res) => {
 })
 
 const respond = (res: Response, user: typeof Users.$inferSelect) => {
-    const tier = getTier(user.level)
     res.status(200).json(
         Ok({
             level: user.level,
             models: tierModels(user.level),
-            limits: tier.limits,
         }),
     )
 }

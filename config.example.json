@@ -27,48 +27,86 @@
     ],
     "tiers": {
         "user": {
-            "models": ["deepseek-chat"],
-            "limits": {
-                "requestsPerMinute": 5,
-                "requestsPerDay": 30,
-                "tokensPerDay": 20000,
-                "maxMessages": 10,
-                "maxInputChars": 1000,
-                "maxOutputTokens": 512
-            }
+            "models": [
+                {
+                    "id": "deepseek-chat",
+                    "limits": {
+                        "requestsPerMinute": 5,
+                        "requestsPerDay": 30,
+                        "tokensPerDay": 20000,
+                        "maxMessages": 10,
+                        "maxInputChars": 1000,
+                        "maxOutputTokens": 512
+                    }
+                }
+            ]
         },
         "vip": {
-            "models": ["deepseek-chat"],
-            "limits": {
-                "requestsPerMinute": 20,
-                "requestsPerDay": 300,
-                "tokensPerDay": 200000,
-                "maxMessages": 20,
-                "maxInputChars": 2000,
-                "maxOutputTokens": 1024
-            }
+            "models": [
+                {
+                    "id": "deepseek-chat",
+                    "limits": {
+                        "requestsPerMinute": 20,
+                        "requestsPerDay": 300,
+                        "tokensPerDay": 200000,
+                        "maxMessages": 20,
+                        "maxInputChars": 2000,
+                        "maxOutputTokens": 1024
+                    }
+                }
+            ]
         },
         "vvip": {
-            "models": ["deepseek-chat", "deepseek-reasoner"],
-            "limits": {
-                "requestsPerMinute": 40,
-                "requestsPerDay": 1000,
-                "tokensPerDay": 1000000,
-                "maxMessages": 40,
-                "maxInputChars": 4000,
-                "maxOutputTokens": 2048
-            }
+            "models": [
+                {
+                    "id": "deepseek-chat",
+                    "limits": {
+                        "requestsPerMinute": 40,
+                        "requestsPerDay": 1000,
+                        "tokensPerDay": 1000000,
+                        "maxMessages": 40,
+                        "maxInputChars": 4000,
+                        "maxOutputTokens": 2048
+                    }
+                },
+                {
+                    "id": "deepseek-reasoner",
+                    "limits": {
+                        "requestsPerMinute": 20,
+                        "requestsPerDay": 500,
+                        "tokensPerDay": 500000,
+                        "maxMessages": 40,
+                        "maxInputChars": 4000,
+                        "maxOutputTokens": 2048
+                    }
+                }
+            ]
         },
         "vvvip": {
-            "models": ["deepseek-chat", "deepseek-reasoner"],
-            "limits": {
-                "requestsPerMinute": 80,
-                "requestsPerDay": 3000,
-                "tokensPerDay": 5000000,
-                "maxMessages": 60,
-                "maxInputChars": 4000,
-                "maxOutputTokens": 4096
-            }
+            "models": [
+                {
+                    "id": "deepseek-chat",
+                    "limits": {
+                        "requestsPerMinute": 80,
+                        "requestsPerDay": 3000,
+                        "tokensPerDay": 5000000,
+                        "maxMessages": 60,
+                        "maxInputChars": 4000,
+                        "maxOutputTokens": 4096
+                    }
+                },
+                {
+                    "id": "deepseek-reasoner",
+                    "limits": {
+                        "requestsPerMinute": 40,
+                        "requestsPerDay": 1500,
+                        "tokensPerDay": 2000000,
+                        "maxMessages": 60,
+                        "maxInputChars": 4000,
+                        "maxOutputTokens": 4096
+                    }
+                }
+            ]
         }
     }
 }

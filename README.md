@@ -33,17 +33,21 @@ All provider and membership settings live in `config.json`:
     ],
     "tiers": {
         "user": {
-            "models": ["deepseek-chat"],
-            "limits": {
-                "requestsPerMinute": 5,
-                "requestsPerDay": 30,
-                "tokensPerDay": 20000,
-                "maxMessages": 10,
-                "maxInputChars": 1000,
-                "maxOutputTokens": 512
-            }
+            "models": [
+                {
+                    "id": "deepseek-chat",
+                    "limits": {
+                        "requestsPerMinute": 5,
+                        "requestsPerDay": 30,
+                        "tokensPerDay": 20000,
+                        "maxMessages": 10,
+                        "maxInputChars": 1000,
+                        "maxOutputTokens": 512
+                    }
+                }
+            ]
         }
-        // vip / vvip / vvvip use the same shape
+        // vip / vvip / vvvip use the same shape; each model carries its own limits
     }
 }
 ```
@@ -51,10 +55,11 @@ All provider and membership settings live in `config.json`:
 - Provider `id`s and model `id`s must be unique; every model listed in a tier must
   exist in a provider.
 - The first model of a tier is the default for new sessions.
-- Limits are enforced per user on `POST /api/llm/chat`: requests per minute
-  (in-memory sliding window), requests and tokens per UTC day (persisted in the
-  `usage` table), conversation window (`maxMessages`), input length and upstream
-  `max_tokens`.
+- Limits belong to each tier model entry, so the same model can have different
+  quotas on different membership levels. They are enforced per user and per model
+  on `POST /api/llm/chat`: requests per minute (in-memory sliding window),
+  requests and tokens per UTC day (persisted in the `usage` table), conversation
+  window (`maxMessages`), input length and upstream `max_tokens`.
 - Payment settings (`pay`, `product`, `url`) stay in the same file.
 
 ## API
@@ -64,7 +69,7 @@ All provider and membership settings live in `config.json`:
 | POST   | `/api/user/register`            | `{ sn }`                                          |
 | GET    | `/api/user/query/id/:id`        | user by id                                        |
 | GET    | `/api/user/query/sn/:sn`        | user by serial number                             |
-| GET    | `/api/user/tier/id/:id`         | level, allowed models and limits                  |
+| GET    | `/api/user/tier/id/:id`         | level, allowed models with their limits           |
 | GET    | `/api/user/tier/sn/:sn`         | same, by serial number                            |
 | GET    | `/api/user/pay/qrcode`          | payment QR code                                   |
 | GET    | `/api/user/pay/status/:id`      | order status                                      |

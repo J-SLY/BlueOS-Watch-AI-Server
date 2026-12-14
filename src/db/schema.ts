@@ -60,12 +60,13 @@ export const Usage = sqliteTable(
         user: integer('user')
             .notNull()
             .references(() => Users.id, { onDelete: 'cascade' }),
+        model: text('model').notNull(),
         /** UTC 日期，格式 YYYY-MM-DD */
         day: text('day').notNull(),
         requests: integer('requests').notNull().default(0),
         tokens: integer('tokens').notNull().default(0),
     },
-    (t) => [primaryKey({ columns: [t.user, t.day] })],
+    (t) => [primaryKey({ columns: [t.user, t.model, t.day] })],
 )
 
 export const Orders = sqliteTable(

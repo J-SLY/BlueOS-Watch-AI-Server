@@ -28,9 +28,13 @@ const limitsSchema = z.object({
     maxOutputTokens: z.number().int().positive(),
 })
 
-const tierSchema = z.object({
-    models: z.array(z.string().trim().min(1)).min(1),
+const tierModelSchema = z.object({
+    id: z.string().trim().min(1),
     limits: limitsSchema,
+})
+
+const tierSchema = z.object({
+    models: z.array(tierModelSchema).min(1),
 })
 
 const configSchema = z.object({
@@ -57,7 +61,7 @@ const configSchema = z.object({
     }),
 })
 
-export type TierLimits = z.infer<typeof limitsSchema>
+export type ModelLimits = z.infer<typeof limitsSchema>
 export type TierConfig = z.infer<typeof tierSchema>
 export type ProviderConfig = z.infer<typeof providerSchema>
 
@@ -131,10 +135,19 @@ function load() {
 
     for (const level of Levels) {
         const tier = parsed.data.tiers[level]
-        for (const id of tier.models) {
-            if (!models.has(id)) {
-                throw new Error(`Tier "${level}" references unknown model: ${id}`)
+        const seen = new Set<string>()
+        for (const entry of tier.models) {
+            if (!models.has(entry.id)) {
+                throw new Error(
+                    `Tier "${level}" references unknown model: ${entry.id}`,
+                )
             }
+            if (seen.has(entry.id)) {
+                throw new Error(
+                    `Tier "${level}" lists model more than once: ${entry.id}`,
+                )
+            }
+            seen.add(entry.id)
         }
     }
 
@@ -163,17 +176,18 @@ export function getTier(level: Level): TierConfig {
 
 /** 会员等级可用的模型 id 列表（保持配置顺序） */
 export function tierModelIds(level: Level): string[] {
-    return getTier(level).models
+    return getTier(level).models.map((entry) => entry.id)
 }
 
-/** 会员等级可用的模型（含展示名与提供商），供客户端选择 */
+/** 会员等级可用的模型，含该等级下的独立限额 */
 export function tierModels(level: Level) {
-    return tierModelIds(level).map((id) => {
-        const model = modelCatalog.get(id)!
+    return getTier(level).models.map((entry) => {
+        const model = modelCatalog.get(entry.id)!
         return {
             id: model.id,
             name: model.name,
             provider: model.providerName,
+            limits: entry.limits,
         }
     })
 }
