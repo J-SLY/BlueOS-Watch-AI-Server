@@ -5,7 +5,12 @@ import { logger } from '../../utils/log.ts'
 import { db } from '../../db/index.ts'
 import { Users } from '../../db/schema.ts'
 const schema = z.object({
-    sn: z.string().trim().min(1),
+    sn: z
+        .string()
+        .trim()
+        .min(4)
+        .max(64)
+        .regex(/^[A-Za-z0-9._:-]+$/),
 })
 const userRegisterRouter = Router()
 userRegisterRouter.post('/', async (req, res) => {
